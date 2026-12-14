@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeliveryPolicyRouteImport } from './routes/delivery-policy'
+import { Route as IndexnowDottxtRouteImport } from './routes/indexnow[.]txt'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -49,6 +50,11 @@ const ContactRoute = ContactRouteImport.update({
 const DeliveryPolicyRoute = DeliveryPolicyRouteImport.update({
   id: '/delivery-policy',
   path: '/delivery-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexnowDottxtRoute = IndexnowDottxtRouteImport.update({
+  id: '/indexnow.txt',
+  path: '/indexnow.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/delivery-policy': typeof DeliveryPolicyRoute
+  '/indexnow.txt': typeof IndexnowDottxtRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/products': typeof ProductsRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/delivery-policy': typeof DeliveryPolicyRoute
+  '/indexnow.txt': typeof IndexnowDottxtRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/products': typeof ProductsRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/delivery-policy': typeof DeliveryPolicyRoute
+  '/indexnow.txt': typeof IndexnowDottxtRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/products': typeof ProductsRoute
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/delivery-policy'
+    | '/indexnow.txt'
     | '/pricing'
     | '/privacy-policy'
     | '/products'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/delivery-policy'
+    | '/indexnow.txt'
     | '/pricing'
     | '/privacy-policy'
     | '/products'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/delivery-policy'
+    | '/indexnow.txt'
     | '/pricing'
     | '/privacy-policy'
     | '/products'
@@ -225,6 +237,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   DeliveryPolicyRoute: typeof DeliveryPolicyRoute
+  IndexnowDottxtRoute: typeof IndexnowDottxtRoute
   PricingRoute: typeof PricingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProductsRoute: typeof ProductsRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/delivery-policy'
       fullPath: '/delivery-policy'
       preLoaderRoute: typeof DeliveryPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/indexnow.txt': {
+      id: '/indexnow.txt'
+      path: '/indexnow.txt'
+      fullPath: '/indexnow.txt'
+      preLoaderRoute: typeof IndexnowDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -361,6 +381,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   DeliveryPolicyRoute: DeliveryPolicyRoute,
+  IndexnowDottxtRoute: IndexnowDottxtRoute,
   PricingRoute: PricingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProductsRoute: ProductsRoute,
