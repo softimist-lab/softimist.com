@@ -106,12 +106,41 @@ need curl
 need jq
 
 response="$(mktemp)"
-trap 'rm -f "$response"' EXIT
 
 # The key as the host serves it, which is the only copy there is.
-key="$(curl -fsS --max-time 20 "$KEY_LOCATION" | tr -d '[:space:]' || true)"
+#
+# Deliberately NOT `curl -L`. The protocol has the engine fetch keyLocation
+# itself, and an engine that lands on a redirect is entitled to give up. If
+# this followed the redirect it would report a healthy key for a host where
+# every real submission would then be refused, which is the failure this read
+# exists to catch. So a redirect is an error here, and it is named as one.
+body="$(mktemp)"
+trap 'rm -f "$response" "$body"' EXIT
+probe="$(curl -sS --max-time 20 -o "$body" -w '%{http_code} %{redirect_url}' "$KEY_LOCATION" || echo "000 ")"
+status="${probe%% *}"
+redirect="${probe#* }"
+key="$(tr -d '[:space:]' <"$body")"
+
+case "$status" in
+	3??)
+		echo "indexnow: $KEY_LOCATION redirects, so the key is not served where the submission says it is" >&2
+		echo "  HTTP $status -> ${redirect:-unknown}" >&2
+		echo "  point INDEXNOW_ORIGIN at the host that answers 200, or stop the redirect" >&2
+		exit 1
+		;;
+	200) ;;
+	000)
+		echo "indexnow: $KEY_LOCATION could not be reached, not submitting" >&2
+		exit 1
+		;;
+	*)
+		echo "indexnow: $KEY_LOCATION answered HTTP $status, not submitting" >&2
+		exit 1
+		;;
+esac
+
 if ! printf '%s' "$key" | grep -qiE '^[a-f0-9]{8,128}$'; then
-	echo "indexnow: $KEY_LOCATION did not serve a usable key, not submitting" >&2
+	echo "indexnow: $KEY_LOCATION served something that is not a key, not submitting" >&2
 	echo "  the protocol wants 8 to 128 hexadecimal characters" >&2
 	echo "  if the site is up, the route is probably not deployed yet" >&2
 	exit 1
