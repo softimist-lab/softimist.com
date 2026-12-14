@@ -9,6 +9,8 @@ import {
   sectionWrapClass,
 } from '#/lib/styles'
 import { getJobBySlug } from '#/lib/careers'
+import { jobHead } from '#/lib/seo/meta'
+import { breadcrumbSchema, jobPostingSchema, ldJson } from '#/lib/seo/schema'
 import { useCareerForm } from '#/hooks/use-career-form'
 import {
   MapPin,
@@ -32,7 +34,39 @@ function slugToPath(slug: string): string | undefined {
   return undefined
 }
 
-export const Route = createFileRoute('/careers/$slug')({ component: CareerDetailPage })
+export const Route = createFileRoute('/careers/$slug')({
+  /**
+   * A JobPosting only while the role is open.
+   *
+   * The location question that held this back was the wrong question. A
+   * JobPosting's jobLocation is where the WORK is, and every ad here states
+   * that itself; where the company is registered is a separate matter the
+   * markup does not touch. A closed role keeps its breadcrumb and nothing
+   * more, because Google reads markup left on a filled vacancy as a posting
+   * that should have been taken down.
+   */
+  head: ({ params }) => {
+    const job = getJobBySlug(params.slug)
+    if (!job) return {}
+    const path = `/careers/${job.slug}`
+    const head = jobHead({ path, title: job.title, description: job.description })
+    return {
+      meta: [
+        ...head.meta,
+        ...ldJson([
+          job.status === 'active' ? jobPostingSchema(job) : null,
+          breadcrumbSchema([
+            { name: 'Softimist', path: '/' },
+            { name: 'Careers', path: '/careers' },
+            { name: job.title, path },
+          ]),
+        ]),
+      ],
+      links: head.links,
+    }
+  },
+  component: CareerDetailPage,
+})
 
 function CareerDetailPage() {
   const { slug } = Route.useParams()

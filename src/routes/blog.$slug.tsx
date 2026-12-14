@@ -4,6 +4,8 @@ import { cn } from '#/lib/utils'
 import { displayTitleClass } from '#/lib/styles'
 import { tocItemStyle, tocItemClass } from '#/lib/styles'
 import { getPostBySlug } from '../lib/blog'
+import { articleHead } from '#/lib/seo/meta'
+import { blogPostingSchema, breadcrumbSchema, ldJson } from '#/lib/seo/schema'
 import type { TocItem } from '#/types'
 
 const mdxModules = import.meta.glob('../content/blog/*.mdx', { eager: false })
@@ -16,7 +18,51 @@ function slugToPath(slug: string): string | undefined {
   return undefined
 }
 
-export const Route = createFileRoute('/blog/$slug')({ component: BlogPostPage })
+export const Route = createFileRoute('/blog/$slug')({
+  /**
+   * The index is a static import of every post's frontmatter, so the head can
+   * be built from the slug alone with no loader and no await. A slug nobody
+   * wrote gets nothing here, and the component throws a 404 below.
+   */
+  head: ({ params }) => {
+    const post = getPostBySlug(params.slug)
+    if (!post) return {}
+    const path = `/blog/${post.slug}`
+    const head = articleHead({
+      path,
+      title: post.title,
+      description: post.description,
+      image: post.coverImage,
+      publishedAt: post.date,
+      author: post.author,
+      tags: post.tags,
+    })
+    return {
+      meta: [
+        ...head.meta,
+        ...ldJson([
+          blogPostingSchema({
+            path,
+            title: post.title,
+            description: post.description,
+            image: post.coverImage,
+            datePublished: post.date,
+            author: post.author,
+            authorRole: post.authorRole,
+            tags: post.tags,
+          }),
+          breadcrumbSchema([
+            { name: 'Softimist', path: '/' },
+            { name: 'Blog', path: '/blog' },
+            { name: post.title, path },
+          ]),
+        ]),
+      ],
+      links: head.links,
+    }
+  },
+  component: BlogPostPage,
+})
 
 function BlogPostPage() {
   const { slug } = Route.useParams()

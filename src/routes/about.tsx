@@ -2,8 +2,13 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { cn } from '#/lib/utils'
 import { values, teamStats } from '#/data/about'
 import { cardClass, kickerClass, displayTitleClass, gradientTextClass } from '#/lib/styles'
+import { PAGES } from '#/lib/seo/pages'
+import { pageHead } from '#/lib/seo/meta'
 
-export const Route = createFileRoute('/about')({ component: AboutPage })
+export const Route = createFileRoute('/about')({
+  head: () => pageHead(PAGES.about),
+  component: AboutPage,
+})
 
 function AboutPage() {
   return (
@@ -24,8 +29,9 @@ function AboutPage() {
               <span className={gradientTextClass('orange')}>We Build the Engine.</span>
             </h1>
             <p className="rise-in text-lg leading-relaxed text-(--ink-soft)" style={{ animationDelay: '160ms' }}>
-              You focus on your audience and your brand. We give you the enterprise-grade
-              platform — for education, streaming, or content — ready to launch in weeks, not years.
+              You bring the audience and the brand. Softimist brings the platform underneath it:
+              for learning, for exams, for streaming, for catalogues. It is already built, so
+              launching takes weeks rather than years.
             </p>
           </div>
         </div>
@@ -41,18 +47,24 @@ function AboutPage() {
                 Launch Faster. Scale Bigger. Own Everything.
               </h2>
               <p className="mb-4 text-[15px] leading-relaxed text-(--ink-soft)">
-                Imagine launching your own learning platform, streaming service, or content hub — fully branded,
-                fully yours — without spending years building it from scratch. That's what we do. Edushade
-                for education, Playmist for OTT, and Playmist Aggregator for content distribution.
+                Softimist builds platforms that other companies put their own name on, and one it runs
+                itself. Edushade is a white-label LMS. Playmist is an OTT service with DRM, live TV and
+                apps for every screen, and the Playmist Aggregator pulls catalogues together from
+                several providers and pushes them out again. MockTest.live is the exception: an IELTS
+                preparation platform we operate directly, where candidates sit Cambridge papers on a
+                rebuild of the computer-delivered exam screen and get Writing and Speaking marked
+                against the four official band criteria.
               </p>
               <p className="text-[15px] leading-relaxed text-(--ink-soft)">
-                We handle the hard parts — DRM, payments, multi-tenancy, AI recommendations — so you
-                can focus on what actually matters: your content, your audience, and your growth.
+                The hard parts are the ones nobody wants to build twice. DRM licensing, payment
+                gateways that change from one country to the next, multi-tenancy, speech capture,
+                marking against a published rubric. All of that lives in the platform, so a client's
+                work starts at their content and their audience rather than at the plumbing.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               {[
-                { value: '3', label: 'SaaS Platforms' },
+                { value: '4', label: 'SaaS Platforms' },
                 { value: '6+', label: 'Device Platforms' },
                 { value: '99.9%', label: 'Uptime SLA' },
                 { value: '12+', label: 'Languages' },
@@ -91,7 +103,7 @@ function AboutPage() {
               </h3>
               <p className="text-[15px] leading-relaxed text-(--ink-soft)">
                 Building a digital platform shouldn't require a 50-person engineering team and two years of runway.
-                We exist to change that — by giving businesses ready-to-deploy platforms that look, feel, and
+                We exist to change that, by giving businesses ready-to-deploy platforms that look, feel, and
                 perform like they were built in-house. Your brand on the front, our infrastructure in the back.
               </p>
             </div>

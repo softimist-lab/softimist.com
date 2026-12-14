@@ -3,8 +3,13 @@ import { Check } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import { services, processSteps } from '#/data/services'
 import { btnPrimaryClass, cardClass, kickerClass, displayTitleClass, gradientTextClass, sectionGradientMutedClass } from '#/lib/styles'
+import { PAGES } from '#/lib/seo/pages'
+import { pageHead } from '#/lib/seo/meta'
 
-export const Route = createFileRoute('/services')({ component: ServicesPage })
+export const Route = createFileRoute('/services')({
+  head: () => pageHead(PAGES.services),
+  component: ServicesPage,
+})
 
 function ServicesPage() {
   return (
@@ -32,7 +37,11 @@ function ServicesPage() {
       {/* Services Grid */}
       <section className="py-20 sm:py-28">
         <div className="mx-auto w-[min(1200px,calc(100%-2rem))] px-4">
-          <div className="grid gap-8 lg:grid-cols-2">
+          {/* An odd number of categories would otherwise leave the last card
+              stranded in a half-empty row. It spans the pair instead, and its
+              item list is already two columns wide, so the wide card reads as
+              intended rather than as leftover. */}
+          <div className="grid gap-8 lg:grid-cols-2 [&>*:last-child:nth-child(odd)]:lg:col-span-2">
             {services.map((s) => (
               <div key={s.category} className={cardClass('group overflow-hidden')}>
                 <div className="p-6 sm:p-8">

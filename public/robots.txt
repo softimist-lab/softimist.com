@@ -1,3 +1,12 @@
 # https://www.robotstxt.org/robotstxt.html
+
 User-agent: *
-Disallow:
+Allow: /
+
+# /checkout is a step inside a purchase, not a page anybody searches for, and a
+# half-finished checkout URL in a search result is a support ticket. The page
+# also carries <meta name="robots" content="noindex, nofollow">, which is what
+# actually removes it from the index if a crawler reached it from a link.
+Disallow: /checkout
+
+Sitemap: https://softimist.com/sitemap.xml

@@ -6,6 +6,7 @@ import { findPlan, formatPrice, pricingMarkets, purchasablePlans, EDUSHADE_REGIS
 import { loadPricingMarket } from '#/lib/region'
 import { legalContact } from '#/data/legal'
 import { btnPrimaryClass, cardClass, kickerClass, displayTitleClass } from '#/lib/styles'
+import { noindexHead } from '#/lib/seo/meta'
 
 export const Route = createFileRoute('/checkout')({
   validateSearch: (search: Record<string, unknown>): { plan?: string; market?: 'BD' | 'GLOBAL' } => ({
@@ -13,13 +14,12 @@ export const Route = createFileRoute('/checkout')({
     market: search.market === 'BD' || search.market === 'GLOBAL' ? search.market : undefined,
   }),
   loader: () => loadPricingMarket(),
-  head: () => ({
-    meta: [
-      { title: 'Checkout | Softimist Limited' },
-      { name: 'description', content: 'Review your Edushade plan and start your free trial.' },
-      { name: 'robots', content: 'noindex' },
-    ],
-  }),
+  head: () =>
+    noindexHead({
+      path: '/checkout',
+      title: 'Checkout | Softimist Limited',
+      description: 'Review your Edushade plan and start your 14-day trial.',
+    }),
   component: CheckoutPage,
 })
 

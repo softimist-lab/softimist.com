@@ -29,6 +29,16 @@ import {
   Megaphone,
   Star,
   CalendarCheck,
+  MonitorCheck,
+  Timer,
+  BookOpenCheck,
+  Swords,
+  Gauge,
+  PenLine,
+  Highlighter,
+  CalendarRange,
+  Bot,
+  Languages,
 } from 'lucide-react'
 import type { MegaMenuConfig, NavSimpleLink } from '#/types'
 
@@ -82,6 +92,48 @@ export const edushadeMenu: MegaMenuConfig = {
     ctaHref: 'https://edushade.com',
   },
   gradient: 'bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-500',
+}
+
+export const mocktestMenu: MegaMenuConfig = {
+  trigger: 'MockTest.live',
+  sections: [
+    {
+      label: 'SIT THE TEST',
+      labelIcon: MonitorCheck,
+      labelIconColor: 'text-[#E1060A]',
+      items: [
+        { icon: MonitorCheck, title: 'Exam Screen', desc: 'The computer-delivered interface, rebuilt' },
+        { icon: Timer, title: 'Per-Paper Clocks', desc: 'Timed the way the real test is sat' },
+        { icon: BookOpenCheck, title: 'Cambridge Papers', desc: '84 Academic and 63 General Training' },
+        { icon: Swords, title: 'Rooms & Battles', desc: 'Speaking practice with other candidates' },
+      ],
+      hash: '#mocktest',
+      variant: 'boxed',
+    },
+    {
+      label: 'GET MARKED',
+      labelIcon: Gauge,
+      labelIconColor: 'text-(--color-primary)',
+      items: [
+        { icon: Gauge, title: 'Band Marking', desc: 'Writing and Speaking on four criteria' },
+        { icon: PenLine, title: 'Answer Rewrites', desc: 'Your own answer, written better' },
+        { icon: Highlighter, title: 'Reading Answers', desc: 'The paragraph each question turns on' },
+        { icon: CalendarRange, title: '60-Day Study Plan', desc: 'A dated route to the test date' },
+        { icon: Bot, title: 'Mox the Coach', desc: 'Technique drills from a strategy bank' },
+        { icon: Languages, title: 'Three Languages', desc: 'English, Bengali and Vietnamese' },
+      ],
+      hash: '#mocktest',
+      variant: 'boxed',
+    },
+  ],
+  featured: {
+    icon: MonitorCheck,
+    title: 'IELTS, Marked Properly',
+    description: 'Sit 147 Cambridge papers on a rebuild of the real exam screen, then read the band back against the four official criteria.',
+    ctaLabel: 'Explore MockTest.live',
+    ctaHref: 'https://mocktest.live/',
+  },
+  gradient: 'bg-gradient-to-br from-red-600 via-rose-600 to-orange-500',
 }
 
 export const playmistMenu: MegaMenuConfig = {

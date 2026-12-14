@@ -132,6 +132,10 @@ export interface Product {
   accentColor: string
   href: string
   icon: LucideIcon
+  /** The screenshot /products shows beside the headline. Root-relative. */
+  screenshot: string
+  /** schema.org applicationCategory, for the SoftwareApplication node. */
+  category: string
 }
 
 /* ── About ── */

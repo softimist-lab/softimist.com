@@ -2,8 +2,13 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { cn } from '#/lib/utils'
 import { displayTitleClass } from '#/lib/styles'
 import { getAllPosts } from '../lib/blog'
+import { PAGES } from '#/lib/seo/pages'
+import { pageHead } from '#/lib/seo/meta'
 
-export const Route = createFileRoute('/blog/')({ component: BlogListPage })
+export const Route = createFileRoute('/blog/')({
+  head: () => pageHead(PAGES.blog),
+  component: BlogListPage,
+})
 
 function BlogListPage() {
   const posts = getAllPosts()

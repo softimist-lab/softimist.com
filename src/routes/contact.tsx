@@ -4,8 +4,13 @@ import { contactInfo } from '#/data/contact'
 import { useContactForm } from '#/hooks/use-contact-form'
 import { cardClass, kickerClass, displayTitleClass, gradientTextClass } from '#/lib/styles'
 import { CheckCircle, X, Loader2 } from 'lucide-react'
+import { PAGES } from '#/lib/seo/pages'
+import { pageHead } from '#/lib/seo/meta'
 
-export const Route = createFileRoute('/contact')({ component: ContactPage })
+export const Route = createFileRoute('/contact')({
+  head: () => pageHead(PAGES.contact),
+  component: ContactPage,
+})
 
 function ContactPage() {
   const { formData, handleChange, handleSubmit, status, errorMessage, resetStatus } = useContactForm()

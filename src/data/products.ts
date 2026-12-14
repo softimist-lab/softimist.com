@@ -29,6 +29,16 @@ import {
   Clapperboard,
   ShoppingBag,
   Rss,
+  MonitorCheck,
+  Timer,
+  BookOpenCheck,
+  Gauge,
+  PenLine,
+  Languages,
+  Compass,
+  Target,
+  School,
+  Plane,
 } from 'lucide-react'
 import type { Product } from '#/types'
 
@@ -97,6 +107,75 @@ export const products: Product[] = [
     accentColor: '#3B82F6',
     href: 'https://edushade.com',
     icon: BookOpen,
+    screenshot: '/edushade/image1.png',
+    category: 'EducationalApplication',
+  },
+  {
+    id: 'mocktest',
+    name: 'MockTest.live',
+    tagline: 'IELTS Practice and Marking Platform',
+    headline: 'Sit the Computer-Delivered IELTS Before You Sit It for Real',
+    description:
+      'MockTest.live is an IELTS preparation platform built on a rebuild of the computer-delivered exam screen. All four modules, 147 Cambridge papers, and Writing and Speaking marked against the four official band criteria, in English, Bengali and Vietnamese.',
+    features: [
+      { icon: MonitorCheck, title: 'The Exam Screen, Rebuilt', desc: 'Listening, Reading, Writing and Speaking are sat in a rebuild of the computer-delivered IELTS interface rather than a quiz form.' },
+      { icon: Timer, title: 'A Clock Per Paper', desc: 'Every paper carries its own timing. Sections close when they close, and the candidate works against the same pressure the real test applies.' },
+      { icon: BookOpenCheck, title: '147 Cambridge Papers', desc: '84 Academic and 63 General Training, with Listening and Speaking shared between the two, plus 40 composed full mock tests.' },
+      { icon: Gauge, title: 'Marked on the Official Criteria', desc: 'Writing and Speaking are marked by AI against the four criteria an examiner uses. Listening and Reading are marked the moment the paper is handed in.' },
+      { icon: PenLine, title: 'Coaching on Your Own Answer', desc: 'The mistakes are named, then the answer comes back rewritten. The better version is the candidate’s own sentences, not a model answer about somebody else.' },
+      { icon: Languages, title: 'English, Bengali, Vietnamese', desc: 'One content base served in three languages, covering the interface, the pricing, the answer pages and the study plan.' },
+    ],
+    stats: [
+      { value: '147', label: 'Cambridge Papers' },
+      { value: '40', label: 'Full Mock Tests' },
+      { value: '4', label: 'Modules, All Marked' },
+      { value: '3', label: 'Languages' },
+    ],
+    useCases: [
+      { icon: Compass, title: 'First-Time Candidates', desc: 'Sit a full Cambridge paper under exam conditions before booking a test that costs real money.' },
+      { icon: Target, title: 'Band Repeaters', desc: 'Candidates half a band short who need to know which criterion cost them the mark, not just the score.' },
+      { icon: School, title: 'Coaching Centres', desc: 'Teachers who set a paper and then read the marking against the official criteria with the student.' },
+      { icon: Plane, title: 'Migration and Study Applicants', desc: 'General Training sits under most migration applications, Academic under most university ones. Both banks are here.' },
+    ],
+    faq: [
+      { question: 'Is MockTest.live free?', answer: 'There is a free tier and it asks for no card. Paid plans are one-off rather than a subscription: $14, $29 and $49 outside Bangladesh, and taka through a local gateway inside it.' },
+      { question: 'How are Writing and Speaking marked?', answer: 'Against the four official band criteria, the same four a human examiner works from, with the reasoning for each shown rather than a bare number. Listening and Reading need no model at all: they are marked from the answer key on hand-in.' },
+      { question: 'What is in the question bank?', answer: '147 Cambridge papers, being 84 Academic and 63 General Training, with Listening and Speaking shared between the two test types. On top of that sits an Advanced bank written in-house and 40 full mock tests composed from it.' },
+      { question: 'Can a candidate practise speaking with somebody else?', answer: 'Yes. Live speaking rooms put two candidates on a paper together, and practice battles set two marked attempts against each other.' },
+      { question: 'What does an answer page give beyond the right answer?', answer: 'For Reading it names the paragraph that decides each question, so a wrong answer can be traced back to the passage instead of guessed at again.' },
+    ],
+    highlights: [
+      {
+        title: 'The Exam Screen, Not a Quiz Form',
+        desc: 'The thing that catches candidates out on test day is the interface, not the English. MockTest.live rebuilds the computer-delivered screen so the first time somebody meets it is not in the exam hall, and every paper runs on its own clock.',
+        stats: [
+          { value: '4', label: 'Modules rebuilt' },
+          { value: 'Per paper', label: 'Timing, not one global clock' },
+        ],
+      },
+      {
+        title: 'A Band, and the Reason for It',
+        desc: 'Writing and Speaking come back marked on the four official criteria, with the candidate’s own answer rewritten so the improvement is in their sentences. Listening and Reading are marked on hand-in, and the Reading answer pages name the paragraph each question turns on.',
+        stats: [
+          { value: '4', label: 'Official band criteria' },
+          { value: 'On hand-in', label: 'Listening and Reading marks' },
+        ],
+      },
+      {
+        title: 'Practice With Other Candidates',
+        desc: 'Speaking is the module nobody can rehearse alone. Live rooms pair two candidates on the same paper, practice battles compare two marked attempts, and a 60-day study plan, a strategy bank and a coach called Mox sit behind all of it.',
+        stats: [
+          { value: '60', label: 'Day study plan' },
+          { value: 'Free', label: 'Tier, no card asked for' },
+        ],
+      },
+    ],
+    color: 'from-red-600 to-rose-500',
+    accentColor: '#E1060A',
+    href: 'https://mocktest.live/',
+    icon: MonitorCheck,
+    screenshot: '/mocktest/homepage-hero.webp',
+    category: 'EducationalApplication',
   },
   {
     id: 'playmist',
@@ -162,6 +241,8 @@ export const products: Product[] = [
     accentColor: '#A855F7',
     href: '#', //https://playmist.softimist.com
     icon: Play,
+    screenshot: '/Playmist/app-preview.svg',
+    category: 'MultimediaApplication',
   },
   {
     id: 'playmist-aggregator',
@@ -227,5 +308,7 @@ export const products: Product[] = [
     accentColor: '#F97316',
     href: '', //https://playmist-aggr.softimist.com
     icon: Monitor,
+    screenshot: '/aggregaor/app-preview.svg',
+    category: 'BusinessApplication',
   },
 ]

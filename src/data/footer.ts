@@ -14,6 +14,7 @@ export const footerColumns: FooterColumn[] = [
     title: 'Products',
     links: [
       { label: 'Edushade', href: 'https://edushade.com' },
+      { label: 'MockTest.live', href: 'https://mocktest.live/' },
       { label: 'Playmist', to: '/products', hash: 'playmist' },
       { label: 'Aggregator', to: '/products', hash: 'playmist-aggregator' },
       { label: 'Pricing', to: '/pricing' },

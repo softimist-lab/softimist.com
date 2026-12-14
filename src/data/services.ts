@@ -1,5 +1,6 @@
 import {
   GraduationCap,
+  MonitorCheck,
   Play,
   Monitor,
   Cloud,
@@ -11,7 +12,7 @@ import type { ServiceCategory, ProcessStep } from '#/types'
 export const services: ServiceCategory[] = [
   {
     category: 'EdTech Solutions',
-    description: 'Comprehensive education technology platforms that leverage AI to create personalized, scalable learning experiences.',
+    description: 'Education technology platforms that use AI for personalized, scalable learning.',
     icon: GraduationCap,
     items: [
       'Custom LMS Development',
@@ -20,6 +21,19 @@ export const services: ServiceCategory[] = [
       'Student Analytics & Reporting',
       'Virtual Classroom Integration',
       'Assessment & Certification Systems',
+    ],
+  },
+  {
+    category: 'Exam Delivery & Assessment',
+    description: 'Timed exam software built to match a published test format, marked from answer keys and scored by AI against the criteria an examiner works from.',
+    icon: MonitorCheck,
+    items: [
+      'Computer-Delivered Test Interfaces',
+      'Per-Paper Timing & Section Control',
+      'Answer-Key Marking on Hand-In',
+      'AI Scoring Against Band Criteria',
+      'Speech Capture & Transcription',
+      'Answer Explanations & Review Screens',
     ],
   },
   {

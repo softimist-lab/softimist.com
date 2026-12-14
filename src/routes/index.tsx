@@ -4,9 +4,21 @@ import { useCarousel, getSlidePosition, slidePositionStyles } from '#/hooks/use-
 import { heroSlides, trustedBy, productShowcases, homeServices, productImages } from '#/data/home'
 import { btnPrimaryClass, btnSecondaryClass, cardClass, kickerClass, displayTitleClass, gradientTextClass } from '#/lib/styles'
 import { getAllPosts } from '../lib/blog'
+import { PAGES } from '#/lib/seo/pages'
+import { pageHead } from '#/lib/seo/meta'
+import { ldJson, websiteSchema } from '#/lib/seo/schema'
 import type { HeroSlide, SlidePosition } from '#/types'
 
-export const Route = createFileRoute('/')({ component: HomePage })
+export const Route = createFileRoute('/')({
+  head: () => {
+    const head = pageHead(PAGES.home)
+    return {
+      meta: [...head.meta, ...ldJson([websiteSchema()])],
+      links: head.links,
+    }
+  },
+  component: HomePage,
+})
 
 function HomePage() {
   const carousel = useCarousel(heroSlides.length)
@@ -19,17 +31,18 @@ function HomePage() {
         <div className="relative z-10 mx-auto w-[min(1200px,calc(100%-2rem))] px-4">
           <div className="mx-auto max-w-4xl text-center">
             <h1 className={cn(displayTitleClass, 'rise-in mb-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-(--ink) sm:text-5xl md:text-[3.5rem]')}>
-              AI-Powered EdTech & Media{' '}
+              Platforms for Learning, Exams{' '}
               <br className="hidden sm:block" />
-              Infrastructure, Limitless Possibilities
+              and Streaming
             </h1>
-            <p className="rise-in mx-auto mb-8 max-w-xl text-base leading-relaxed text-(--ink-soft)" style={{ animationDelay: '100ms' }}>
-              From LMS to OTT to Content Aggregation, Softimist empowers businesses to
-              build and scale with enterprise performance and transparent pricing.
+            <p className="rise-in mx-auto mb-8 max-w-2xl text-base leading-relaxed text-(--ink-soft)" style={{ animationDelay: '100ms' }}>
+              Edushade is a white-label LMS. MockTest.live is an IELTS platform we run ourselves.
+              Playmist streams video, and the Aggregator keeps the catalogue behind it straight.
+              Four platforms, one engineering team, prices printed on the page.
             </p>
             <div className="rise-in flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: '200ms' }}>
               <a href="https://edushade.com" target="_blank" rel="noopener noreferrer" className={btnPrimaryClass('px-7 py-3 text-sm')}>
-                Sign up with email
+                Sign up for Edushade
               </a>
               <Link to="/contact" className={btnSecondaryClass('px-7 py-3 text-sm')}>
                 Talk to an expert
@@ -151,10 +164,10 @@ function HomePage() {
                 <h2 className={cn(displayTitleClass, 'mb-4 text-3xl font-bold leading-tight text-(--ink) sm:text-[2.5rem]')}>
                   {product.headline}
                 </h2>
-                <p className="mb-3 text-[15px] leading-relaxed text-(--ink-soft)">{product.description}</p>
-                <p className="mb-8 text-sm text-(--ink-muted)">
-                  {product.name} lets you focus on what matters — delivering exceptional experiences with reliable performance and easy control.
-                </p>
+                {/* The line that used to sit here said the same thing about all
+                    three products, which meant it said nothing about any of
+                    them. The description below carries the specifics instead. */}
+                <p className="mb-8 text-[15px] leading-relaxed text-(--ink-soft)">{product.description}</p>
                 <a
                   href={product.cta.href}
                   target="_blank"
@@ -207,7 +220,10 @@ function HomePage() {
               From concept to deployment, we provide comprehensive technology services for the digital age.
             </p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {/* A last card left alone in its row sits under the middle column
+              rather than hard left, so an odd count of services does not read
+              as an afterthought. */}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 [&>*:last-child:nth-child(3n+1)]:lg:col-start-2">
             {homeServices.map((service, i) => (
               <div key={service.title} className={cardClass('group p-6')} style={{ animationDelay: `${i * 80}ms` }}>
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-(--line) bg-(--bg-subtle) text-(--color-primary) transition-colors group-hover:bg-(--color-primary) group-hover:text-white">

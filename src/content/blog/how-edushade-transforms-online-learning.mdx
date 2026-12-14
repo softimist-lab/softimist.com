@@ -1,72 +1,72 @@
 export const frontmatter = {
-  title: 'How Edushade Transforms Online Learning: A Technical Deep Dive',
-  description: 'Edushade is built with a deep understanding of the South Asian education market while maintaining international standards. Discover the architecture behind our AI-powered LMS.',
+  title: 'How Edushade Runs Online Learning Under Your Brand',
+  description: 'A white-label LMS is mostly an argument about boundaries: which services are separate, what a tenant owns, and which parts you refuse to write twice.',
   date: '2026-02-28',
-  author: 'Tanjir Islam',
-  authorRole: 'Softimist Limited',
+  author: 'Tanvir Ahmed',
+  authorRole: 'Content Writer, Softimist Limited',
   coverImage: '/edushade/image1.png',
-  tags: ['EdTech', 'LMS', 'AI', 'Architecture'],
+  tags: ['EdTech', 'LMS', 'Architecture', 'Multi-tenancy'],
   slug: 'how-edushade-transforms-online-learning',
-  readTime: '8 min read',
+  readTime: '7 min read',
 }
 
-In today's rapidly evolving education landscape, institutions need more than just a basic LMS. Whether you're running a coaching center, managing a university's online courses, or delivering corporate training, your learners expect intelligent, personalized experiences. This is where **Edushade** becomes crucial — engineered to deliver exceptional learning outcomes across South Asia and beyond.
+A coaching center that wants its own learning platform is not asking for software. It is asking for a thing that has its name on the front, takes money in the currencies its students actually use, survives a Friday evening when four thousand people sit a quiz at once, and does not require hiring six engineers to keep running.
 
-## What Makes Edushade Different?
+**Edushade** is our answer to that. This is a note on how it is put together, written for the sort of reader who wants to know what is underneath before they put their logo on it.
 
-Unlike traditional LMS platforms that focus solely on content delivery, Edushade is built with a deep understanding of the **South Asian education market** while maintaining international standards. Our AI-driven architecture ensures that every learner gets a personalized path tailored to their strengths and gaps.
+## One product, many services
 
-### Adaptive Learning Engine
+Edushade is not one application, but a set of Go services split along the lines the business is split along, each with its own deployment and its own database schema.
 
-At the core of Edushade lies our proprietary adaptive learning engine. It continuously analyzes learner behavior — time spent on modules, quiz performance, engagement patterns — and dynamically adjusts the curriculum in real time.
+| Service | What it owns |
+|---|---|
+| auth | Accounts, sessions, SSO |
+| tenant | Which brand a request belongs to, and its configuration |
+| learning | Courses, lessons, enrollments, progress |
+| quiz | Question banks, attempts, grading |
+| billing / saas-billing | What a student pays, and what the institution pays us |
+| ecommerce | Carts, coupons, orders |
+| booking | Scheduled sessions and live classes |
+| engagement | Community, discussions, announcements |
+| comm / notification | Email, SMS, push, in-app |
+| search | Catalog and content search |
+| filemanager | Uploads, media, delivery |
+| audit | Who changed what, and when |
 
-### Real-Time Analytics Dashboard
+The split costs something, because two services that need the same fact have to agree on who owns it, and that argument has to be had before the code is written rather than after. What it buys is that a quiz service under exam load is a quiz service under exam load. It is not also the thing processing a renewal, and when it falls over, nobody loses a payment.
 
-Edushade provides granular dashboards for enrollment, completion, engagement, and revenue — all updated live. Administrators can track every metric that matters:
+There is also one boring benefit nobody mentions: a service with one job is a service a new engineer can read in an afternoon.
 
-- **Student Progress**: Real-time tracking of course completion rates
-- **Engagement Metrics**: Session duration, interaction frequency, and drop-off points
-- **Revenue Analytics**: Subscription trends, payment failures, and LTV calculations
-- **Predictive Insights**: AI-powered forecasts for enrollment and retention
+## Multi-tenancy is a decision you make once
 
-## The Technical Architecture Behind Performance
+The expensive mistake in white-label software is to start single-tenant and retrofit. Every query grows a `WHERE tenant_id` that somebody will eventually forget, and the day they forget it is the day one institution sees another institution's students.
 
-Our platform is built on a modern, cloud-native stack designed for scale:
+Edushade treats the tenant as part of the request rather than as a filter applied late. A request arrives, the tenant is resolved before anything else happens, and the data layer below that point cannot be reached without one. Branding, domain, theme, enabled features and payment configuration all hang off that same resolution, which is why a reseller can run several clients from one dashboard without any of them sharing anything.
 
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| Frontend | React + Next.js | Server-rendered, fast-loading UI |
-| API Layer | Node.js + GraphQL | Flexible, type-safe data fetching |
-| AI Engine | Python + TensorFlow | Adaptive learning algorithms |
-| Database | PostgreSQL + Redis | Persistent storage with caching |
-| CDN | Playmist CDN | Low-latency content delivery |
-| Infrastructure | AWS + Kubernetes | Auto-scaling, high availability |
+## The parts we refuse to write twice
 
-### Multi-Tenant Architecture
+Softimist runs four platforms. They have very little in common at the product level and a surprising amount in common one layer down. Everything needs a data table with sorting and server-side paging. Everything needs a file manager, a theme, a notification tray, translations, a consent gate, a rich-text editor, a media player.
 
-Edushade supports true multi-tenancy with complete data isolation. Each institution gets its own isolated environment with custom branding, domain, and configuration — all running on shared, cost-efficient infrastructure.
+So those live in a shared set of packages rather than inside Edushade:
 
-## Enterprise-Grade Security
+- **data-table** — every admin list in every product, so a fix to column resizing lands everywhere at once
+- **filemanager** — uploads and media browsing
+- **i18n** — translations and locale routing
+- **theme** — the token layer a white-label brand overrides
+- **tiptap** and **platejs** — the two editors
+- **players** — audio and video playback
+- **notifications**, **consent**, **api** — the rest of the common floor
 
-Security isn't an afterthought — it's foundational to Edushade's architecture:
+This is not a style preference. It is the reason a bug found in [MockTest.live's](https://mocktest.live/) admin tables gets fixed in Edushade's at the same time, and the reason a new product does not start from an empty folder.
 
-1. **SOC 2 Type II Compliance** — Audited annually with continuous monitoring
-2. **End-to-End Encryption** — TLS 1.3 in transit, AES-256 at rest
-3. **Role-Based Access Control** — Granular permissions with SSO integration
-4. **DDoS Protection** — Multi-layer mitigation with rate limiting
-5. **Data Residency** — Choose where your data lives (BD, SG, US, EU)
+## The builder, because most institutions do not want a CMS
 
-## Real-World Performance Impact
+The last piece is the one clients ask for first and we built last: a drag-and-drop site builder, so the public pages of an academy can be edited by the person who runs the academy. Blocks are moved by dragging, content is edited in place, and nothing requires a deploy.
 
-Institutions using Edushade have seen measurable improvements:
+The temptation here is to build a general website builder, and we deliberately did not. The blocks are the blocks a learning platform needs, which makes the tool smaller, faster to learn, and much harder to use badly.
 
-- **47% increase** in course completion rates
-- **3.2x faster** content delivery across Bangladesh
-- **62% reduction** in administrative overhead
-- **99.97% uptime** across all deployment regions
+## Where this lands
 
-## Getting Started with Edushade
+Edushade is sold as plans rather than as a project, in taka inside Bangladesh and in dollars elsewhere, with a 14-day trial on every priced tier and no commission taken on what an institution sells. The prices are on the [pricing page](/pricing), and what else we run alongside it is on the [products page](/products).
 
-Whether you're a small coaching center or a large university, Edushade scales with you. Our transparent pricing means no surprises — you pay for what you use, and our team handles the rest.
-
-Ready to transform your institution's learning experience? [Talk to our team](https://edushade.com/contact) to schedule a personalized demo.
+If you are weighing a build against a license, the question worth asking is not which is cheaper this year. It is which one you will still be maintaining in three.

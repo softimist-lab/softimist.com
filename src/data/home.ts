@@ -17,6 +17,10 @@ import {
   Cloud,
   PieChart,
   Activity,
+  MonitorCheck,
+  Gauge,
+  PenLine,
+  Timer,
 } from 'lucide-react'
 import type { HeroSlide, ProductShowcase, HomeService } from '#/types'
 
@@ -40,6 +44,20 @@ export const heroSlides: HeroSlide[] = [
         { name: 'Data Science Fundamentals', students: 1560, progress: 82 },
         { name: 'UX Design Masterclass', students: 1230, progress: 71 },
       ],
+    },
+  },
+  {
+    id: 'mocktest',
+    tab: 'MockTest.live',
+    icon: MonitorCheck,
+    // The carousel renders the screenshot and uses `title` for its alt text.
+    // The sidebar, stats and rows below are the shape of a mock-up this slide
+    // does not draw, so they stay empty rather than carrying invented numbers.
+    mockup: {
+      title: 'MockTest.live IELTS Reading paper',
+      sidebar: [],
+      stats: [],
+      rows: [],
     },
   },
   {
@@ -108,8 +126,23 @@ export const productShowcases: ProductShowcase[] = [
     features: [
       { icon: Zap, title: 'AI-Driven Personalization', desc: "Adaptive learning paths that respond to each student's pace, strengths, and gaps in real time." },
       { icon: BarChart3, title: 'Deep Analytics', desc: 'Granular dashboards for enrollment, completion, engagement, and revenue — updated live.' },
-      { icon: Shield, title: 'Enterprise-Grade Security', desc: 'SOC 2 compliant infrastructure with role-based access, SSO, and end-to-end encryption.' },
+      { icon: Shield, title: 'Enterprise-Grade Security', desc: 'Every request resolves its tenant before the data layer is reached, with role-based access and SSO on top.' },
       { icon: Globe, title: 'White-Label Ready', desc: 'Full branding control with custom domains, themes, and API-first multi-tenant architecture.' },
+    ],
+  },
+  {
+    id: 'mocktest',
+    name: 'MockTest.live',
+    headline: 'The IELTS Screen, Rebuilt and Marked',
+    description:
+      'An IELTS preparation platform built on a rebuild of the computer-delivered exam screen. 147 Cambridge papers across all four modules, each on its own clock, with Writing and Speaking marked against the four criteria an examiner works from.',
+    cta: { label: 'Visit MockTest.live', href: 'https://mocktest.live/' },
+    accent: '#E1060A',
+    features: [
+      { icon: MonitorCheck, title: 'The Real Interface', desc: 'The computer-delivered IELTS screen rebuilt for all four modules, so test day holds no surprises.' },
+      { icon: Timer, title: 'A Clock Per Paper', desc: 'Each paper runs on its own timing rather than one global timer, which is how the real exam is sat.' },
+      { icon: Gauge, title: 'Four Official Criteria', desc: 'Writing and Speaking marked on the criteria an examiner uses. Listening and Reading marked on hand-in.' },
+      { icon: PenLine, title: 'Your Answer, Rewritten', desc: 'Coaching names the mistakes, then returns the candidate’s own answer improved rather than a model answer.' },
     ],
   },
   {
@@ -123,7 +156,7 @@ export const productShowcases: ProductShowcase[] = [
     features: [
       { icon: Play, title: 'Adaptive Streaming', desc: 'HLS & DASH with intelligent bitrate switching for buffer-free playback on any connection.' },
       { icon: Lock, title: 'Content Protection', desc: 'Multi-DRM support with Widevine, FairPlay, and watermarking to secure your premium content.' },
-      { icon: Tv, title: 'Multi-Device Experience', desc: 'Native apps for iOS, Android, Smart TV, and web with seamless cross-device resume.' },
+      { icon: Tv, title: 'Multi-Device Experience', desc: 'Native apps for iOS, Android, Smart TV, and web that resume where the viewer left off.' },
       { icon: DollarSign, title: 'Predictable Pricing', desc: 'Unlimited CDN and storage with transparent costs. Grow your viewership, not your bill.' },
     ],
   },
@@ -149,6 +182,11 @@ export const homeServices: HomeService[] = [
     title: 'EdTech Solutions',
     description: 'Custom learning platforms, course management, student analytics, and AI-driven personalization.',
     icon: GraduationCap,
+  },
+  {
+    title: 'Exam Delivery & Marking',
+    description: 'Timed computer-delivered test interfaces, answer-key marking on hand-in, and AI scoring against published band criteria.',
+    icon: MonitorCheck,
   },
   {
     title: 'Media & Streaming',
@@ -179,6 +217,7 @@ export const homeServices: HomeService[] = [
 
 export const productImages: Record<string, string> = {
   edushade: '/edushade/image1.png',
+  mocktest: '/mocktest/homepage-hero.webp',
   playmist: '/Playmist/app-preview.svg',
   aggregator: '/aggregaor/app-preview.svg',
 }

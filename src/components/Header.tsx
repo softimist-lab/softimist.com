@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { useState, useCallback, useEffect, useRef } from 'react'
-import { ChevronDown, ArrowRight, Play, Monitor, Menu, X } from 'lucide-react'
+import { ChevronDown, ArrowRight, Play, Monitor, MonitorCheck, Gauge, Menu, X } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import { useMegaMenu } from '#/hooks/use-mega-menu'
-import { edushadeMenu, playmistMenu, simpleLinks, headerActions } from '#/data/navigation'
+import { edushadeMenu, mocktestMenu, playmistMenu, simpleLinks, headerActions } from '#/data/navigation'
 import { btnPrimaryClass } from '#/lib/styles'
 import { MegaMenuPanel } from './mega-menu/MegaMenuPanel'
 import { FeatureItem } from './mega-menu/FeatureItem'
@@ -14,31 +14,37 @@ import type { MegaMenuConfig } from '#/types'
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileEdushadeOpen, setMobileEdushadeOpen] = useState(false)
+  const [mobileMocktestOpen, setMobileMocktestOpen] = useState(false)
   const [mobilePlaymistOpen, setMobilePlaymistOpen] = useState(false)
 
   const edushadeRef = useRef<{ close: () => void }>({ close: () => {} })
+  const mocktestRef = useRef<{ close: () => void }>({ close: () => {} })
   const playmistRef = useRef<{ close: () => void }>({ close: () => {} })
 
-  const edushade = useMegaMenu([playmistRef.current])
-  const playmist = useMegaMenu([edushadeRef.current])
+  const edushade = useMegaMenu([mocktestRef.current, playmistRef.current])
+  const mocktest = useMegaMenu([edushadeRef.current, playmistRef.current])
+  const playmist = useMegaMenu([edushadeRef.current, mocktestRef.current])
 
   edushadeRef.current = edushade
+  mocktestRef.current = mocktest
   playmistRef.current = playmist
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         edushade.close()
+        mocktest.close()
         playmist.close()
       }
     }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
-  }, [edushade.close, playmist.close])
+  }, [edushade.close, mocktest.close, playmist.close])
 
   const closeMobile = useCallback(() => {
     setMobileMenuOpen(false)
     setMobileEdushadeOpen(false)
+    setMobileMocktestOpen(false)
     setMobilePlaymistOpen(false)
   }, [])
 
@@ -51,8 +57,9 @@ export default function Header() {
           <img src="/logo-white.png" alt="Softimist" className="hidden h-7 w-auto sm:h-8 dark:block" />
         </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden items-center gap-7 md:flex">
+        {/* Desktop Nav — three product menus plus five links need more room
+            than md gives, so the whole bar swaps to the drawer below lg. */}
+        <div className="hidden items-center gap-5 lg:flex xl:gap-7">
           {/* Edushade Mega Menu */}
           <div className="relative" onMouseEnter={edushade.enter} onMouseLeave={edushade.leave}>
             <NavTrigger label="Edushade" open={edushade.open} onToggle={edushade.toggle} />
@@ -93,6 +100,39 @@ export default function Header() {
                 {/* Featured Card */}
                 <div className="p-4">
                   <FeaturedCard {...edushadeMenu.featured} gradient={edushadeMenu.gradient} onClose={edushade.close} />
+                </div>
+              </div>
+            </MegaMenuPanel>
+          </div>
+
+          {/* MockTest.live Mega Menu */}
+          <div className="relative" onMouseEnter={mocktest.enter} onMouseLeave={mocktest.leave}>
+            <NavTrigger label="MockTest.live" open={mocktest.open} onToggle={mocktest.toggle} />
+            <MegaMenuPanel open={mocktest.open} onEnter={mocktest.enter} onLeave={mocktest.leave} variant="default">
+              <div className="grid grid-cols-[220px_1fr_240px] gap-0">
+                {/* Sit the test */}
+                <div className="border-r border-(--line) p-5">
+                  <ColumnLabel text={mocktestMenu.sections[0].label} icon={MonitorCheck} iconColor="text-[#E1060A]" />
+                  <div className="flex flex-col gap-0.5">
+                    {mocktestMenu.sections[0].items.map((f) => (
+                      <FeatureItem key={f.title} {...f} hash="#mocktest" onNavigate={mocktest.close} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Get marked */}
+                <div className="border-r border-(--line) p-5">
+                  <ColumnLabel text={mocktestMenu.sections[1].label} icon={Gauge} iconColor="text-(--color-primary)" />
+                  <div className="flex flex-col gap-0.5">
+                    {mocktestMenu.sections[1].items.map((f) => (
+                      <FeatureItem key={f.title} {...f} hash="#mocktest" onNavigate={mocktest.close} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Featured Card */}
+                <div className="p-4">
+                  <FeaturedCard {...mocktestMenu.featured} gradient={mocktestMenu.gradient} onClose={mocktest.close} />
                 </div>
               </div>
             </MegaMenuPanel>
@@ -157,7 +197,7 @@ export default function Header() {
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-(--line) bg-(--surface) text-(--ink-soft) md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-(--line) bg-(--surface) text-(--ink-soft) lg:hidden"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -167,7 +207,7 @@ export default function Header() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-(--line) bg-(--surface-strong) px-4 py-4 backdrop-blur-xl md:hidden">
+        <div className="max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-(--line) bg-(--surface-strong) px-4 py-4 backdrop-blur-xl lg:hidden">
           <div className="flex flex-col gap-1">
             <MobileAccordion
               label="Edushade"
@@ -175,6 +215,14 @@ export default function Header() {
               onToggle={() => setMobileEdushadeOpen((v) => !v)}
             >
               <MobileMegaMenuContent config={edushadeMenu} onClose={closeMobile} />
+            </MobileAccordion>
+
+            <MobileAccordion
+              label="MockTest.live"
+              open={mobileMocktestOpen}
+              onToggle={() => setMobileMocktestOpen((v) => !v)}
+            >
+              <MobileMegaMenuContent config={mocktestMenu} onClose={closeMobile} />
             </MobileAccordion>
 
             <MobileAccordion

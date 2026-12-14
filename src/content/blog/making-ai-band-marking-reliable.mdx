@@ -1,0 +1,59 @@
+export const frontmatter = {
+  title: 'Making AI Band Marking Reliable',
+  description: 'A band from a language model is easy. A band that means the same thing twice is the hard part. How MockTest.live pins the marker, the criteria and the rewrite.',
+  date: '2026-12-08',
+  author: 'Tanvir Ahmed',
+  authorRole: 'Content Writer, Softimist Limited',
+  coverImage: '/placeholder/mocktest-band-marking.jpg',
+  tags: ['IELTS', 'AI', 'Assessment'],
+  slug: 'making-ai-band-marking-reliable',
+  readTime: '8 min read',
+}
+
+Getting a language model to produce an IELTS band is not difficult. Paste an essay, ask for a score out of nine, and you will get one that sounds entirely confident.
+
+The difficulty is that it will give you a different one tomorrow. Ask twice in the same hour and you may get 6.0 and 6.5 from identical input. For a demo that is tolerable, but for a candidate deciding whether to book a test that costs them a week's wages it is useless, because the number only means something if it means the same thing every time.
+
+This is a write-up of what it took to get from the first kind of band to the second on **[MockTest.live](https://mocktest.live/)**, where Writing and Speaking are marked by AI and Listening and Reading are not marked by AI at all.
+
+## Start by marking less
+
+The first decision was to shrink the problem, because Listening and Reading have answer keys. There is a right answer, the candidate either wrote it or did not, and no model is needed to find out. Those two modules are marked the instant the paper is handed in, from the key, by code that is boring and exact.
+
+That sounds obvious, but it is not what every AI-first practice platform does, and the temptation to run everything through one model is real, because then you have one pipeline instead of two. The cost of giving in is that you have introduced sampling noise into the two modules that had none.
+
+What the key does need is a view on equivalence. A candidate who writes `twenty` where the key says `20` is right. So is one who writes `9.30 am` for `half past nine`, or `color` for `colour`. We handle those in one place, as transformations applied to the key at match time, rather than by hand-writing every acceptable spelling into eleven thousand answers. Hand-written variants rot, while a rule applied everywhere does not, and when somebody finds a case the rule misses, fixing it fixes every paper at once.
+
+## Pin the marker
+
+For Writing and Speaking there is no key, so a model has to read the answer, and the question becomes how to stop that reading drifting from one week to the next.
+
+Temperature is the first lever and the most under-used. Sampling is what makes a model interesting to talk to and what makes it useless as a marker. Two runs of "the same model" at different temperatures are not the same marker, so temperature is pinned to zero and stored alongside the model name, not left to whatever default the provider ships this month.
+
+Model identity is the second lever, and a grader on our side is a record of three things: a model, a temperature and a prompt version. When any of those changes, it is a new marker, and a band produced by the old one is not silently comparable to a band produced by the new one. That is bookkeeping rather than machine learning, and it is most of what reliability turns out to mean in practice.
+
+## Mark against the criteria, not against a vibe
+
+The third lever is what you ask for, and "give this essay a band" invites a single holistic guess. The published descriptors do not work that way, and neither does a human examiner.
+
+Writing is marked on four criteria: Task Response, Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. Speaking is marked on four as well: Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, and Pronunciation. We ask for each of them separately, with the reasoning attached, and derive the overall band from the four rather than the other way round.
+
+Two things fall out of that. A candidate stops seeing a bare number and starts seeing which of the four cost them the half band, which is the only part of the report that tells them what to do next. And the marking becomes auditable: when a band looks wrong, you can read which criterion the model got wrong and why, instead of arguing with a single digit.
+
+## Then make the candidate's own answer the lesson
+
+Marking tells somebody where they are, but it does not move them, so after the band there is a second pass. That pass is the part that took longest to get right.
+
+The obvious design is to show a model answer, and Band 8 essays on the same question are easy to generate and almost entirely useless, because they are about somebody else's ideas in somebody else's voice, and the candidate learns nothing they can repeat.
+
+What we do instead is rewrite the answer they actually wrote, keeping the same argument, the same examples and the same points in the same order, repaired. For Speaking, where the answer is a recording, the mistakes are quoted back by matching on words rather than on characters, so the quote shown is the candidate's own span of speech, exactly as they said it, rather than a paraphrase they will not recognize.
+
+The rewrite is then marked by the same marker that marked the original. If the improved version does not score higher, we have no business calling it improved, and printing what it earned is the only honest way to say so.
+
+## What reliability actually bought
+
+None of this makes an AI band identical to an examiner's, we do not claim that it does, and anybody who claims otherwise is selling something.
+
+What it does buy is that two sittings a week apart are comparable, that a candidate who improves sees the number move for a reason they can read, and that when a band is wrong there is a record saying which model, at which temperature, reading which criterion, got it wrong. That is a lower bar than "as good as a human examiner." It is also the bar that has to be cleared before the higher one is even a sensible conversation.
+
+More on how the platform fits together is on our [products page](/products), and the papers themselves are at [MockTest.live](https://mocktest.live/).

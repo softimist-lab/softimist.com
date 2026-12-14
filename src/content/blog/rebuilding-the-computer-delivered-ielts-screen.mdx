@@ -1,0 +1,55 @@
+export const frontmatter = {
+  title: 'Rebuilding the Computer-Delivered IELTS Screen',
+  description: 'The clock, the audio and the hand-in are the three things a practice site usually gets wrong. Here is what each of them actually required on MockTest.live.',
+  date: '2026-12-11',
+  author: 'Tanvir Ahmed',
+  authorRole: 'Content Writer, Softimist Limited',
+  coverImage: '/placeholder/mocktest-exam-screen.jpg',
+  tags: ['IELTS', 'Exam Delivery', 'Engineering'],
+  slug: 'rebuilding-the-computer-delivered-ielts-screen',
+  readTime: '9 min read',
+}
+
+Most people who lose half a band on a computer-delivered IELTS do not lose it on vocabulary. They lose it on the room, where the audio starts before they are ready, the clock in the corner turns out to mean something slightly different from what they assumed, and the answer they were still typing when the section closed never got counted. None of those is a failure of English, and every one of them is a failure of software.
+
+So when we built **[MockTest.live](https://mocktest.live/)**, the question was not whether to put Cambridge papers online, which plenty of sites already do. It was whether a candidate could sit one in the same conditions they will face on test day. The answer turned out to depend on three unglamorous pieces of the system: the clock, the audio, and the moment the paper is handed in.
+
+## The clock is not one clock
+
+The obvious design is a single timer, on the reasoning that the test lasts a certain number of minutes, so you start a countdown when the candidate presses begin, and you stop accepting answers when it hits zero.
+
+That design is wrong, and it is wrong in a way that only shows up once real papers are loaded. A Listening paper is four parts with their own lengths, and a Speaking test is three parts, each of which gives the candidate a different amount of time per question. Reading gives you sixty minutes for the whole thing and no extra time to transfer answers, which is itself a fact worth internalizing before test day rather than during it.
+
+What we ended up with is a clock per paper, configured from the paper rather than from a global constant. A section closes when that section's time is gone, not when a page-level timer happens to fire. The difference matters most in the places candidates are weakest: somebody who has learned to pace Reading against one long sixty-minute bar has learned the wrong habit, because the passages do not get easier as the bar empties.
+
+## Audio that plays once, and the bug that let it play twice
+
+Listening audio plays once in the real exam. There is no rewind, no scrub bar, no second pass over Part 2 because you missed a name. A practice site that gives you a standard HTML audio player with a seek control is not practicing the thing you will be examined on.
+
+Removing the seek control is easy, and making the underlying playback honest is a good deal less so. Our Listening papers come in two shapes: some are one audio file for the whole test, and some are one file per part. For the per-part papers, the player has to work out which file to play and where inside it to start, from how much time has already elapsed.
+
+We had a bug in exactly that calculation, and on forty-eight per-part papers a candidate moving into a later part could land back at the start of Part 1 and hear it again. For a practice site that reads as a glitch, and for a timed mock it is worse than one: the candidate hears content they should not have, their mark for that sitting is no longer comparable to anybody else's, and they do not know it. The fix was a rule rather than a patch, and the rule is this. The cue function that picks a position in the audio is only ever allowed to move forward. If the arithmetic ever suggests going backwards, that is a bug by definition, and the function refuses rather than obeys.
+
+## The grace nobody is supposed to notice
+
+Speaking is the module where timing gets philosophical, because Part 1 gives the candidate thirty seconds for an answer and the limit is not the point of the exercise. Cut the recording at exactly thirty seconds and you decapitate every candidate who was two words from finishing a sentence. You do it most often to the ones speaking in long, complex clauses, which is the behavior the band descriptors reward.
+
+A real examiner does not do that, but lets the sentence land before moving on. So the recording stops at forty-five seconds on Part 1, fifteen seconds past the time given. Part 3 works the same way: forty-five seconds given, recording stopped at sixty. Part 2, the long turn, gives two minutes and stops at two minutes, because the long turn is the one place where the limit is the point.
+
+Those three numbers live in one function. They are not copied into the player, the marker and the coaching layer, because a second copy of a shipped number is a future disagreement, and a disagreement here means a candidate is told they ran over when the recording says they did not.
+
+## Hand-in is a decision the server makes
+
+The last piece is the one nobody thinks about until it breaks. When a candidate presses hand in, what exactly happens?
+
+The naive answer is that the browser knows the time, the browser knows the answers, so the browser decides. That worked until the pages started being served from a cache. A cached page can arrive carrying a clock that started before the candidate opened it, which means the browser and the server disagree about how much time is left. In the direction that favors the candidate this is a shrug, and in the other direction it closes a section under somebody who is still mid-answer.
+
+Hand-in now belongs to the server, which holds the only clock that counts, and it carries its own short grace: an answer that was in flight when the section closed is still an answer. The browser's job is to send it, not to rule on it.
+
+## Why any of this is worth the trouble
+
+None of the four things above shows up in a feature list. Nobody chooses a practice platform because of how it resolves a cue position in a split audio file. But every one of them is the difference between a mock score that predicts the real one and a mock score that is a number on a screen.
+
+That is the whole bet behind MockTest.live. A candidate who has sat 147 Cambridge papers on a screen that behaves like the real screen walks into the test center with one less thing to learn. The English they bring is theirs, and the room should not be costing them anything on top of it.
+
+You can read what else is in the platform on our [products page](/products), including how Writing and Speaking are marked against the four official band criteria, or go straight to [MockTest.live](https://mocktest.live/) and sit a paper.

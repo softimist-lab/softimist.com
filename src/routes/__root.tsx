@@ -4,6 +4,8 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import { Analytics } from '@vercel/analytics/react'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
+import { ldJson, organisationSchema } from '#/lib/seo/schema'
+import { PAGES } from '#/lib/seo/pages'
 
 import appCss from '../styles.css?url'
 
@@ -14,12 +16,24 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Softimist Limited | Turning Ideas Into Intelligent Solutions' },
-      { name: 'description', content: 'Softimist Limited builds AI-powered SaaS products for EdTech, Media & OTT industries. Explore Edushade LMS and Playmist OTT platform.' },
+
+      // A fallback title and description, not the site's. Router-core walks the
+      // matched routes from the leaf back to the root and keeps the first title
+      // and the first meta it finds for a given name, so a page that declares
+      // its own wins and these two are what a route without one would get. They
+      // are the home page's, because a page with no head of its own is a bug to
+      // be fixed rather than a second description to maintain.
+      { title: PAGES.home.title },
+      { name: 'description', content: PAGES.home.description },
+
+      // The publisher, once, on every page. Everything else that needs it
+      // points at this node's @id rather than repeating it.
+      ...ldJson([organisationSchema()]),
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+      { rel: 'manifest', href: '/manifest.json' },
     ],
   }),
   shellComponent: RootDocument,

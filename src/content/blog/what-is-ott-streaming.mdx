@@ -1,96 +1,62 @@
 export const frontmatter = {
-  title: 'What Is OTT Streaming? How Modern Video Infrastructure Really Works',
-  description: 'Learn what OTT streaming is, how modern video infrastructure works, and why businesses across South Asia are building their own platforms with Playmist.',
+  title: 'What Is OTT Streaming, and What Does It Take?',
+  description: 'Packaging, adaptive bitrate, DRM and the apps at the end of the chain. A plain account of what sits between a video file and a viewer pressing play.',
   date: '2026-02-15',
-  author: 'Tanjir Islam',
-  authorRole: 'Softimist Limited',
-  coverImage: '/placeholder/playmist.svg',
-  tags: ['OTT', 'Streaming', 'Video', 'Infrastructure'],
+  author: 'Tanvir Ahmed',
+  authorRole: 'Content Writer, Softimist Limited',
+  coverImage: '/placeholder/playmist.jpg',
+  tags: ['OTT', 'Streaming', 'Video', 'DRM'],
   slug: 'what-is-ott-streaming',
-  readTime: '10 min read',
+  readTime: '8 min read',
 }
 
-The way people consume video content has fundamentally changed. Gone are the days of cable TV monopolies — today, **Over-The-Top (OTT)** platforms deliver content directly to viewers over the internet, bypassing traditional distribution channels entirely. But what does it actually take to build and run a modern OTT platform?
+OTT means over the top: video delivered across the public internet rather than down a cable or off a satellite. That is the whole definition, and it is the least interesting part of the subject.
 
-## Understanding OTT: Beyond the Basics
+The interesting part is that "put a video on the internet" and "run a streaming service" are separated by about four layers of machinery, and almost every team that underestimates the gap underestimates the same layer. This is a tour of all four, written for whoever has to decide whether to build or to license.
 
-OTT streaming refers to any content delivered directly over the internet, without requiring users to subscribe to a traditional cable or satellite provider. Netflix, YouTube, and Disney+ are household names, but the real revolution is happening in **regional and niche OTT platforms**.
+## Layer one: the file is not what you stream
 
-### The Three Pillars of OTT
+A camera gives you one enormous file at one quality. A player needs something quite different: the same content cut into short segments and encoded at several qualities, with a text file describing all of it.
 
-Every successful OTT platform rests on three fundamental pillars:
+Encoding produces the qualities, and packaging produces the segments and the manifest. They are separate steps that fail for separate reasons, which is why it is worth knowing both names rather than calling the whole thing encoding. The two manifest formats that matter are HLS, which came from Apple, and DASH, which is the open standard. A platform that supports only one has quietly decided which devices it is not for.
 
-1. **Content Ingestion & Processing** — Getting raw video from creators into a streamable format
-2. **Content Delivery** — Distributing video efficiently to viewers worldwide
-3. **Viewer Experience** — The apps, UI, and features that keep audiences engaged
+## Layer two: adaptive bitrate, which is the whole trick
 
-## How Video Streaming Actually Works
+Once the content exists at several qualities, the player can change its mind. It measures how fast segments are arriving, compares that to how fast it is draining its buffer, and picks the next segment's quality accordingly.
 
-When you press "Play" on a video, a remarkable chain of events happens in milliseconds:
+This is why modern streaming looks nothing like streaming in 2010. A connection that drops does not stall the video; it drops the resolution, usually before the viewer notices, and climbs back up again when the connection recovers.
 
+Two consequences are worth planning for. The first is that your encoding ladder, meaning which qualities you produce, is a product decision rather than a technical one. A service with many viewers on weak mobile connections needs rungs further down that ladder than a service aimed at televisions does. Second, every extra rung costs storage and encoding time for content most people will never watch at that quality.
 
-### Step 1: Transcoding
+## Layer three: DRM, which is a licensing problem wearing a technical hat
 
-Raw video files are enormous — a single hour of 4K footage can be 300+ GB. Transcoding converts this into multiple quality levels:
+If you are distributing content you licensed from somebody else, the contract almost certainly specifies DRM. That is not a security preference so much as a term you have already agreed to in writing.
 
+Two systems carry most of the world:
 
-### Step 2: Adaptive Bitrate Streaming
+| System | Where it runs |
+|---|---|
+| Widevine | Chrome, Android, most smart TVs |
+| FairPlay | Safari, iOS, Apple TV |
 
-This is the magic that makes modern streaming smooth. Instead of sending one fixed quality, the player continuously monitors your connection and switches between quality levels seamlessly.
+**Playmist**, our OTT platform, ships both, with Widevine at L1 and L3 so a device that supports hardware-backed decryption gets it and a device that does not still plays. The streams go out over DASH and HLS, encrypted.
 
-| Connection Speed | Selected Quality | Experience |
-|-----------------|-----------------|------------|
-| 20+ Mbps | 4K Ultra HD | Crystal clear |
-| 8-20 Mbps | 1080p Full HD | Excellent |
-| 3-8 Mbps | 720p HD | Good |
-| 1-3 Mbps | 480p SD | Acceptable |
-| < 1 Mbps | 360p | Watchable |
+What DRM does not do is stop a determined person pointing a camera at a screen. What it does is make casual copying impractical and satisfy the studio that licensed you the film, which is usually the actual requirement.
 
-### Step 3: Content Delivery Network (CDN)
+## Layer four: the apps, which is where the budget goes
 
-A CDN ensures your content is served from the nearest edge location to the viewer. Playmist's integrated CDN has **edge locations across South Asia**, specifically optimized for:
+The part teams underestimate is not the video. A streaming service is a web player and an iOS app and an Android app and some number of television apps. All of them show the same catalog. All of them have to resume playback where the viewer left off on a different device, and each one answers to a different store's review process.
 
-- **Bangladesh**: Dhaka, Chittagong, Sylhet edge nodes
-- **India**: Mumbai, Delhi, Bangalore, Chennai
-- **Southeast Asia**: Singapore, Jakarta, Bangkok
+Playmist covers web, iOS, Android, Android TV, Fire TV and Roku from one content management system. It carries household profiles and PIN-protected content ratings too, because a service for families will be asked for both.
 
-## Content Protection: Why DRM Matters
+## The money layer nobody draws on the diagram
 
-If you're distributing premium content, DRM (Digital Rights Management) is non-negotiable. Playmist supports multi-DRM out of the box:
+Monetization decides more of the architecture than people expect. Subscription is the simplest, needing one entitlement check and one recurring charge, while transactional rental needs a per-title entitlement with a clock running on it. Ad-supported needs ad insertion in the playback path, which means your player and your manifest are now in the advertising business too.
 
-- **Widevine** — Chrome, Android, Smart TVs
-- **FairPlay** — Safari, iOS, Apple TV
-- **PlayReady** — Edge, Xbox, Windows
+Playmist supports subscription, rental and purchase, ad-supported, and combinations of them, alongside live channels with an electronic program guide and RTMP ingest for live events. Most operators end up with a hybrid eventually, and it is cheaper to pick a platform that already does all of them than to discover in year two that yours does one.
 
-Beyond DRM, Playmist adds forensic watermarking — invisible markers embedded in each stream that trace pirated content back to the specific account that leaked it.
+## Build or license
 
-## Building Your Own OTT Platform with Playmist
+The honest version of this decision is about maintenance rather than construction. Building an encoding pipeline is a project. Keeping it working through a new codec and a new DRM requirement and a new television platform and a store policy change is a staff.
 
-Playmist eliminates the years of engineering required to build an OTT platform from scratch. Here's what you get out of the box:
-
-### Multi-Device Experience
-Native apps for iOS, Android, Smart TV (Samsung, LG, Android TV), and responsive web — all from a single content management system.
-
-### Live Streaming
-Broadcast live events with sub-3-second latency using WebRTC and low-latency HLS. Perfect for live TV channels, sports events, and interactive sessions.
-
-### Monetization Built In
-- **SVOD** (Subscription Video on Demand) — Monthly/yearly plans
-- **TVOD** (Transactional) — Pay-per-view for premium content
-- **AVOD** (Ad-Supported) — Free with ads
-- **Hybrid** — Mix and match models
-
-## The Economics of OTT
-
-Running an OTT platform has traditionally been expensive. CDN costs, transcoding fees, and infrastructure overhead can spiral quickly. Playmist changes this with:
-
-- **Predictable pricing** — No surprise bandwidth bills
-- **Included CDN** — No separate CDN contracts needed
-- **Efficient transcoding** — Pay only for what you encode
-- **Auto-scaling** — Handle traffic spikes without over-provisioning
-
-## Getting Started
-
-Whether you're launching a regional streaming service, a sports broadcasting platform, or a niche content channel — Playmist gives you Netflix-level infrastructure at a fraction of the cost.
-
-[Start building with Playmist]() and launch your OTT platform in weeks, not years.
+That is what Playmist is for, and what the [Playmist Aggregator](/products) is for one layer up, where the catalog itself comes from several providers at once. If you want to talk through which parts you actually need, [tell us what you are building](/contact).

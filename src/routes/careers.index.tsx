@@ -12,8 +12,13 @@ import {
   sectionWrapClass,
 } from '#/lib/styles'
 import { MapPin, Clock, Briefcase, ChevronRight, ChevronDown, Search, Sparkles } from 'lucide-react'
+import { PAGES } from '#/lib/seo/pages'
+import { pageHead } from '#/lib/seo/meta'
 
-export const Route = createFileRoute('/careers/')({ component: CareersPage })
+export const Route = createFileRoute('/careers/')({
+  head: () => pageHead(PAGES.careers),
+  component: CareersPage,
+})
 
 function CareersPage() {
   const jobs = getActiveJobs()

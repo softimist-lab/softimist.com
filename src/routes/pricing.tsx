@@ -1,17 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Check } from 'lucide-react'
+import { Check, MonitorCheck } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import { pricingMarkets, quotedProducts, formatPrice } from '#/data/pricing'
 import type { PricingMarket } from '#/types'
 import { btnPrimaryClass, btnSecondaryClass, cardClass, kickerClass, displayTitleClass, gradientTextClass, sectionGradientMutedClass } from '#/lib/styles'
+import { PAGES } from '#/lib/seo/pages'
+import { pageHead } from '#/lib/seo/meta'
 
 export const Route = createFileRoute('/pricing')({
-  head: () => ({
-    meta: [
-      { title: 'Pricing | Softimist Limited' },
-      { name: 'description', content: 'Plans and pricing for Edushade, Playmist, Playmist Aggregator, and custom development from Softimist Limited.' },
-    ],
-  }),
+  head: () => pageHead(PAGES.pricing),
   component: PricingPage,
 })
 
@@ -105,7 +102,8 @@ function PricingPage() {
               Simple, <span className={gradientTextClass('orange')}>Transparent Pricing</span>
             </h1>
             <p className="rise-in text-lg leading-relaxed text-(--ink-soft)" style={{ animationDelay: '160ms' }}>
-              Start Edushade Spark, Grow or Scale with a 14-day free trial. No commission on your sales, cancel anytime.
+              Edushade Spark, Grow and Scale all start with a 14-day trial and take no commission on
+              your sales. MockTest.live has a free tier. Playmist and custom work are quoted per deployment.
             </p>
           </div>
         </div>
@@ -116,6 +114,61 @@ function PricingPage() {
         <div className="mx-auto w-[min(1200px,calc(100%-2rem))] space-y-20 px-4">
           <MarketPlans market={pricingMarkets.BD} />
           <MarketPlans market={pricingMarkets.GLOBAL} />
+        </div>
+      </section>
+
+      {/* MockTest.live sells direct to candidates on its own site, so it has no
+          plan table here. It still belongs on the pricing page: leaving it off
+          would be the one product a reader cannot find a price for. */}
+      <section className="pb-20 sm:pb-28">
+        <div className="mx-auto w-[min(1200px,calc(100%-2rem))] px-4">
+          <div className={cardClass('grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center')}>
+            <div>
+              <div
+                className="mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider"
+                style={{ background: '#E1060A12', color: '#E1060A' }}
+              >
+                <MonitorCheck size={14} strokeWidth={2.5} />
+                MockTest.live
+              </div>
+              <h2 className={cn(displayTitleClass, 'mb-3 text-2xl font-bold text-(--ink) sm:text-3xl')}>
+                IELTS Practice, Priced on Its Own Site
+              </h2>
+              <p className="mb-6 text-[15px] leading-relaxed text-(--ink-soft)">
+                MockTest.live is sold straight to candidates rather than licensed to a brand, so it is
+                not a plan on this page. There is a free tier that asks for no card. Paid plans are
+                one-off purchases, not subscriptions, and inside Bangladesh they are paid in taka
+                through a local gateway.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="https://mocktest.live/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white! transition-all hover:brightness-110"
+                  style={{ background: 'linear-gradient(135deg, #E1060A, #E1060Add)' }}
+                >
+                  See MockTest.live pricing
+                </a>
+                <Link to="/products" hash="mocktest" className={btnSecondaryClass('py-3 text-sm')}>
+                  What it does
+                </Link>
+              </div>
+            </div>
+            <dl className="m-0 grid grid-cols-2 gap-4">
+              {[
+                { term: 'Free tier', detail: 'No card asked for' },
+                { term: '$14', detail: 'One-off, outside Bangladesh' },
+                { term: '$29', detail: 'One-off, outside Bangladesh' },
+                { term: '$49', detail: 'One-off, outside Bangladesh' },
+              ].map((row) => (
+                <div key={row.term} className="rounded-xl border border-(--line) bg-(--bg-subtle) p-4">
+                  <dt className={cn(displayTitleClass, 'text-xl font-bold text-(--ink)')}>{row.term}</dt>
+                  <dd className="m-0 mt-1 text-xs leading-relaxed text-(--ink-muted)">{row.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 

@@ -1,108 +1,57 @@
 export const frontmatter = {
-  title: 'Content Aggregation at Scale: Building Unified Media Pipelines',
-  description: 'Discover how Playmist Aggregator unifies content from 150+ sources into a single API, with intelligent routing, rights management, and real-time sync.',
+  title: 'Content Aggregation at Scale',
+  description: 'Every provider names the same fields differently, and every title has a date it must come down. What a content pipeline has to decide before it ingests anything.',
   date: '2026-01-20',
-  author: 'Tanjir Islam',
-  authorRole: 'Softimist Limited',
-  coverImage: '/placeholder/aggregator.svg',
-  tags: ['Aggregation', 'API', 'Media', 'Pipeline'],
+  author: 'Tanvir Ahmed',
+  authorRole: 'Content Writer, Softimist Limited',
+  coverImage: '/placeholder/aggregator.jpg',
+  tags: ['Aggregation', 'Metadata', 'Media', 'Rights'],
   slug: 'content-aggregation-at-scale',
   readTime: '7 min read',
 }
 
-In the modern media landscape, content comes from everywhere — studios, independent creators, news agencies, sports leagues, user-generated platforms. Managing this flood of content across multiple distribution channels is one of the hardest engineering challenges in media technology. This is the problem **Playmist Aggregator** was built to solve.
+A platform operator with one content provider has a content management problem. A platform operator with nine has a different problem entirely, and it is not nine times bigger so much as a different shape altogether.
 
-## The Content Chaos Problem
+With one provider their schema is your schema. With nine you have nine schemas and nine opinions about what a genre is, nine update cadences and nine sets of contractual dates after which a title has to disappear. The **Playmist Aggregator** exists because that second problem does not get solved by adding people to it.
 
-Most media companies today deal with:
+## Naming is the first argument
 
-- **Dozens of content sources** — each with different formats, APIs, and metadata schemas
-- **Complex rights windows** — content availability varies by region, time, and platform
-- **Metadata inconsistency** — one source calls it "genre", another calls it "category"
-- **Manual workflows** — copy-pasting between spreadsheets and CMS platforms
-- **Distribution complexity** — each platform (Netflix, YouTube, local OTT) has unique requirements
+Open any two provider feeds side by side and the same facts have different names. One sends `title` where the next sends `name` and the third sends `headline`. Duration arrives in seconds from one and in minutes from another, and one of them will send `"01:34:00"` as a string.
 
-The result? Teams spend more time wrangling data than creating value.
+| What it is | What providers call it |
+|---|---|
+| The name of the thing | `title`, `name`, `headline` |
+| The blurb | `desc`, `description`, `synopsis` |
+| What kind of thing it is | `genre`, `category`, `type` |
+| How long it runs | `dur`, `duration`, `length` |
+| Who may watch it | `rating`, `mpaa`, `certification` |
 
-## How Playmist Aggregator Works
+The temptation is to handle this in the application: a function per provider, called wherever content is read. It works for the first two providers and then becomes the reason nobody wants to add a third.
 
-The Aggregator sits at the center of your content operations, providing a unified API layer:
+Normalization belongs at the edge, in the ingestion step, so that exactly one shape of record exists past that point. Search, scheduling, the apps and the recommendation layer all read one schema and none of them knows or cares where the row came from. Adding a provider then becomes one adapter and a day of work rather than nine call sites and a quarter.
 
+## Rights are dates, and dates expire while you sleep
 
-### Source-Agnostic Ingestion
+Metadata is merely tedious, whereas rights are dangerous.
 
-Connect any content source with our pre-built adapters or create custom ones:
+Almost every licensed title carries a window: a date it may first be shown, a date after which it may not, and usually a list of territories where either applies. Miss the closing date and you are not serving stale content, you are in breach of a contract, and the first person to notice is the licensor.
 
+So availability is not a flag somebody sets. It is derived from the window and the viewer's territory at the moment of the request, which means a title stops being available without anybody doing anything. That is the only version of this that is safe. The operations side gets warnings as windows approach. A renewal somebody meant to sign is better caught a month out than on the morning the title vanishes from the home screen.
 
-### Metadata Normalization
+## When two providers send the same film
 
-Raw metadata from different sources is messy. The Aggregator normalizes everything into a consistent schema:
+Overlap is normal for catalog titles, where two feeds carry the same film with different artwork, a different synopsis length and different ideas about the release year.
 
-| Source Field | Normalized Field | Type |
-|-------------|-----------------|------|
-| `title`, `name`, `headline` | `content.title` | string |
-| `desc`, `description`, `synopsis` | `content.description` | string |
-| `genre`, `category`, `type` | `content.genres[]` | string[] |
-| `dur`, `duration`, `length` | `content.duration` | number (seconds) |
-| `rating`, `mpaa`, `certification` | `content.ratings[]` | Rating[] |
+You need a rule, decided in advance and written down, because the alternative is that whichever feed ran last wins, which is to say the catalog is decided by cron scheduling. The rule we use runs in order. A configured provider priority first, then recency, then completeness, with a manual override on top that an editor can always apply. Every resolution is written to an audit log, so when somebody asks why the artwork changed, there is an answer instead of a theory.
 
-### AI-Powered Enrichment
+## Distribution is ingestion in reverse
 
-Beyond basic normalization, the Aggregator enriches your content automatically:
+Having normalized nine schemas into one, you now get to denormalize it into however many destinations you publish to, each of which wants its own field names, its own artwork dimensions, and its own notion of a valid rating.
 
-- **Auto-tagging** — AI analyzes thumbnails and descriptions to generate relevant tags
-- **Language detection** — Identifies content language from audio tracks and metadata
-- **Quality scoring** — Rates metadata completeness and flags issues
-- **Duplicate detection** — Identifies the same content from multiple sources
+This is the same problem turned around, and it deserves the same treatment of one transform per destination, applied at the boundary, so that the catalog in the middle stays clean. Add geo-routing from the rights engine on the way out, and a queue so a scheduled publication lands at the hour it should. Content operations then stops being a job somebody does in a spreadsheet.
 
-## Rights Management Engine
+## What it is actually for
 
-Content rights are perhaps the most complex part of media operations. The Aggregator handles:
+The Aggregator is API-first, over REST and GraphQL, with webhooks for the events that need a human: a new title ingested, metadata changed, a rights window closing, a delivery to a destination that failed.
 
-
-The engine automatically:
-- Prevents content from publishing outside its rights window
-- Alerts teams before rights expire
-- Handles territory-based restrictions
-- Manages exclusivity conflicts across platforms
-
-## Real-Time Sync & Conflict Resolution
-
-When the same content exists in multiple sources, conflicts are inevitable. The Aggregator uses a priority-based resolution system:
-
-1. **Source priority** — Higher-priority sources win on conflicting fields
-2. **Recency** — More recently updated data takes precedence
-3. **Completeness** — The richer metadata record wins
-4. **Manual override** — Editorial team can always override automated decisions
-
-All changes are tracked in an audit log, so you can always see what changed, when, and why.
-
-## Developer-First API
-
-The Aggregator exposes both REST and GraphQL APIs:
-
-
-### Webhooks & Events
-
-Subscribe to real-time events for automated workflows:
-
-- `content.created` — New content ingested
-- `content.updated` — Metadata changed
-- `rights.expiring` — Rights window closing in 30/7/1 days
-- `distribution.failed` — Platform delivery error
-- `quality.alert` — Metadata quality dropped below threshold
-
-## Distribution Intelligence
-
-Smart routing ensures content reaches the right platform in the right format:
-
-- **Format transformation** — Auto-convert metadata to each platform's required schema
-- **Asset transcoding** — Resize thumbnails, re-encode trailers per platform specs
-- **Geo-routing** — Route content based on territory rights
-- **Scheduling** — Queue distributions for optimal timing
-
-## Getting Started
-
-Playmist Aggregator is available as a standalone API or integrated with the full Playmist OTT platform. Start with our sandbox environment and connect your first source in minutes.
-
-[Explore the API documentation]() or [request a demo](https://softimist.com/contact) to see how Aggregator can unify your content operations.
+It runs natively with [Playmist OTT](/products) and feeds third-party platforms just as happily, because the whole point of a layer like this is that it does not care what sits above it. If your catalog comes from more than two places, [tell us what you are stitching together](/contact).
